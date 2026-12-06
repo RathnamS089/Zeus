@@ -1,0 +1,153 @@
+<!doctype html>
+<!-- README artwork for Zeus. render.js opens this page once per picture and
+     theme (?part=banner|features|themes|bento&theme=dark|light&shots=DIR) and
+     saves the #art element as a PNG. -->
+<html>
+<head>
+<meta charset="utf-8">
+<script src="icons.js"></script>
+<style>
+@font-face { font-family: Geist; src: url(../../assets/fonts/Geist.ttf); }
+:root {
+  --bg: #08080c; --fg: #f5f5f7; --muted: #a1a1aa; --line: rgba(255,255,255,.09);
+  --card: #111116; --glow1: rgba(120,92,255,.42); --glow2: rgba(0,190,170,.26);
+  --chip: rgba(255,255,255,.06); --shadow: 0 40px 90px rgba(0,0,0,.6);
+}
+.light {
+  --bg: #fbfbfd; --fg: #111114; --muted: #5d5d66; --line: rgba(0,0,0,.08);
+  --card: #ffffff; --glow1: rgba(120,92,255,.20); --glow2: rgba(0,190,170,.16);
+  --chip: rgba(0,0,0,.045); --shadow: 0 30px 70px rgba(30,30,60,.22);
+}
+html, body { margin: 0; background: transparent; }
+body { font-family: Geist, system-ui, sans-serif; color: var(--fg); -webkit-font-smoothing: antialiased; }
+#art { position: relative; width: 1600px; overflow: hidden; }
+.surface {
+  background:
+    radial-gradient(900px 520px at 18% -8%, var(--glow1), transparent 70%),
+    radial-gradient(800px 480px at 88% 4%, var(--glow2), transparent 70%),
+    var(--bg);
+  border-radius: 28px; border: 1px solid var(--line);
+}
+.grid-lines::before {
+  content: ""; position: absolute; inset: 0; border-radius: 28px;
+  background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 64px 64px;
+  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, #000 30%, transparent 80%);
+}
+/* a window: traffic lights over a screenshot */
+.win { position: absolute; border-radius: 14px; overflow: hidden; box-shadow: var(--shadow);
+  border: 1px solid var(--line); background: #111; }
+.win .bar { height: 30px; background: #1c1c21; display: flex; gap: 8px; align-items: center; padding-left: 14px; }
+.win.lb .bar { background: #ececef; }
+.win .bar i { width: 12px; height: 12px; border-radius: 50%; display: block; }
+.win .bar i:nth-child(1) { background: #ff5f57; } .win .bar i:nth-child(2) { background: #febc2e; } .win .bar i:nth-child(3) { background: #28c840; }
+.win img { display: block; width: 100%; }
+
+/* banner */
+.banner { height: 920px; }
+.hero { position: relative; text-align: center; padding-top: 70px; z-index: 2; }
+.hero img.logo { width: 92px; height: 92px; filter: drop-shadow(0 12px 30px rgba(0,0,0,.35)); }
+.hero h1 { margin: 18px 0 0; font-size: 132px; line-height: 1; font-weight: 700; letter-spacing: -6px;
+  background: linear-gradient(180deg, var(--fg) 30%, var(--muted)); -webkit-background-clip: text; color: transparent; }
+.hero p { margin: 18px 0 0; font-size: 30px; color: var(--muted); letter-spacing: -.3px; }
+.chips { margin-top: 26px; display: flex; gap: 10px; justify-content: center; }
+.chips span { font-size: 17px; padding: 8px 16px; border-radius: 999px; background: var(--chip); border: 1px solid var(--line); color: var(--fg); }
+.fan { position: absolute; left: 0; right: 0; top: 0; bottom: 0; z-index: 1;
+  -webkit-mask-image: linear-gradient(180deg, #000 78%, transparent 100%); }
+
+/* features */
+.features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; padding: 4px; }
+.feat { padding: 34px 34px 36px; border-radius: 24px; background: var(--card); border: 1px solid var(--line); position: relative; overflow: hidden; }
+.feat::after { content: ""; position: absolute; width: 260px; height: 260px; right: -110px; top: -130px; border-radius: 50%;
+  background: radial-gradient(var(--glow1), transparent 70%); }
+.feat .ico { width: 56px; height: 56px; border-radius: 16px; display: grid; place-items: center; color: #fff;
+  background: linear-gradient(135deg, #7c5cff, #00bfa6); box-shadow: 0 10px 24px rgba(124,92,255,.35); }
+.feat .ico svg { width: 28px; height: 28px; }
+.feat h3 { margin: 24px 0 8px; font-size: 28px; letter-spacing: -.6px; font-weight: 650; }
+.feat p { margin: 0; font-size: 20px; line-height: 1.45; color: var(--muted); }
+
+/* themes */
+.themes { padding: 56px 56px 60px; }
+.themes .row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px 28px; }
+.tile { text-align: center; }
+.tile .win { position: relative; }
+.tile .win .bar { height: 22px; padding-left: 10px; gap: 6px; } .tile .win .bar i { width: 9px; height: 9px; }
+.tile span { display: inline-block; margin-top: 16px; font-size: 19px; padding: 6px 16px; border-radius: 999px; background: var(--chip); border: 1px solid var(--line); }
+.title { text-align: center; margin-bottom: 42px; }
+.title h2 { margin: 0; font-size: 56px; letter-spacing: -2.4px; font-weight: 700; }
+.title p { margin: 10px 0 0; font-size: 22px; color: var(--muted); }
+
+/* bento */
+.bento { display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 470px; gap: 22px; padding: 4px; }
+.cell { border-radius: 24px; background: var(--card); border: 1px solid var(--line); overflow: hidden; position: relative; display: flex; flex-direction: column; }
+.cell.wide { grid-column: span 2; }
+.cell .cap { padding: 30px 32px 0; }
+.cell h3 { margin: 0; font-size: 28px; letter-spacing: -.6px; font-weight: 650; }
+.cell p { margin: 8px 0 0; font-size: 19px; color: var(--muted); line-height: 1.4; }
+.cell .shot { flex: 1; margin: 26px 0 0 32px; border-radius: 14px 0 0 0; overflow: hidden; border: 1px solid var(--line); border-right: 0; border-bottom: 0; }
+.cell .shot { background-repeat: no-repeat; }
+</style>
+</head>
+<body>
+<div id="art"></div>
+<script>
+const q = new URLSearchParams(location.search);
+const theme = q.get('theme') || 'dark', part = q.get('part') || 'banner', shots = q.get('shots') || 'raw';
+document.documentElement.className = theme;
+const S = n => `${shots}/${n}.png`;
+const LIGHT = ['light', 'doodles', 'search'];
+const win = (n, style = '') => `<div class="win ${LIGHT.includes(n) ? 'lb' : ''}" style="${style}"><div class="bar"><i></i><i></i><i></i></div><img src="${S(n)}"></div>`;
+const art = document.getElementById('art');
+const side = theme === 'light' ? 'dark' : 'light';
+
+if (part === 'banner') {
+  art.className = 'surface grid-lines banner';
+  art.innerHTML = `
+    <div class="fan">
+      ${win(side === 'light' ? 'light' : 'dracula', 'width:720px; left:60px; top:560px; transform:rotate(-7deg);')}
+      ${win('catppuccin', 'width:720px; right:60px; top:560px; transform:rotate(7deg);')}
+      ${win(theme === 'light' ? 'light' : 'dark', 'width:980px; left:310px; top:500px;')}
+    </div>
+    <div class="hero">
+      <img class="logo" src="../../docs/assets/images/logo.svg">
+      <h1>Zeus</h1>
+      <p>WhatsApp, native and fast. For Windows, macOS and Linux.</p>
+      <div class="chips"><span>Written in Rust</span><span>No browser engine</span><span>Encrypted on your computer</span><span>MIT licensed</span></div>
+    </div>`;
+}
+
+if (part === 'features') {
+  const f = [
+    ['zap', 'Native and light', 'Rust and egui, no browser tab in disguise. Starts quickly, uses little memory.'],
+    ['palette', 'Made to match you', 'Nine themes in light and dark, your own accent, glass and doodle wallpapers.'],
+    ['shield-check', 'Private by design', 'Chats live in an encrypted archive on your computer. No server, no telemetry.'],
+    ['message-circle', 'Everything you send', 'Replies, edits, reactions, stickers, GIFs, polls and voice messages.'],
+    ['video', 'Voice and video calls', 'Your microphone and camera, chosen once. Hold a key to talk.'],
+    ['contact', 'Several numbers', 'More than one account in one window, locked chats and an app lock.'],
+  ];
+  art.className = 'features';
+  art.innerHTML = f.map(([i, t, d]) => `<div class="feat"><div class="ico">${ICONS[i]}</div><h3>${t}</h3><p>${d}</p></div>`).join('');
+}
+
+if (part === 'themes') {
+  const t = [['dark', 'Zeus Dark'], ['light', 'Zeus Light'], ['dracula', 'Dracula'], ['catppuccin', 'Catppuccin'], ['nord', 'Nord'], ['doodles', 'Doodles and accents']];
+  art.className = 'surface themes';
+  art.innerHTML = `<div class="title"><h2>Make it yours</h2><p>Nine themes, light and dark, with an accent of your own.</p></div>
+    <div class="row">${t.map(([n, l]) => `<div class="tile">${win(n)}<span>${l}</span></div>`).join('')}</div>`;
+}
+
+if (part === 'bento') {
+  const c = [
+    ['wide', 'call', 'Voice and video calls', 'One to one or the whole group, with your camera and microphone picked once.', 'cover', '50% 30%'],
+    ['', 'pdf', 'PDFs, right in the chat', 'A reader that flies out of the message and keeps your place.', '150%', '28% 12%'],
+    ['', 'search', 'Search beside the chat', 'Results in a card next to the conversation.', '150%', '100% 0%'],
+    ['', 'info', 'Every chat at a glance', 'Calls, mute, search and shared media in one panel.', '165%', '100% 0%'],
+    ['', 'settings', 'Settings that make sense', 'Every group of options on a card of its own.', '150%', '48% 0%'],
+  ];
+  art.className = 'bento';
+  art.innerHTML = c.map(([w, n, t, d, size, pos]) => `<div class="cell ${w}"><div class="cap"><h3>${t}</h3><p>${d}</p></div>
+    <div class="shot" style="background-image:url('${S(n)}'); background-size:${size}; background-position:${pos}"></div></div>`).join('');
+}
+</script>
+</body>
+</html>

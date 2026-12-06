@@ -36,4 +36,21 @@ for entry in "${shots[@]}"; do
   bg=dark; [[ "$page" == *mode-light* ]] && bg=light
   python3 -I scripts/macbook-mockup.py "$raw/$name.png" "$out/$name.png" --bg "$bg"
 done
+# The README's banner, feature cards, theme grid and bento come from
+# scripts/readme-art/art.html, rendered with Playwright (Node) over raw shots.
+art=(
+  "dark|chat,zeus,mode-dark,loaded" "light|chat,zeus,mode-light,loaded"
+  "dracula|chat,dracula,mode-dark,loaded" "catppuccin|chat,catppuccin,mode-dark,loaded"
+  "nord|chat,nord,mode-dark,loaded"
+  "doodles|chat,zeus,mode-light,loaded,doodles-accent,doodle-style-travel,doodle-intensity-200"
+  "call|call-group-video,zeus,mode-dark" "pdf|chat,catppuccin,mode-dark,loaded,pdf"
+  "search|chat,zeus,mode-light,loaded,chat-search" "settings|settings,zeus,mode-dark,section-0"
+  "info|chat,zeus,mode-dark,loaded,info"
+)
+mkdir -p "$raw/art"
+for entry in "${art[@]}"; do
+  xvfb-run -a -s "-screen 0 1600x1000x24" \
+    "$bin" --demo-size 1600x1000 --demo-shot "$raw/art/${entry%%|*}.png" --demo-page "${entry#*|}"
+done
+node scripts/readme-art/render.js "$raw/art" "$out"
 rm -rf "$raw"

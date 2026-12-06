@@ -1,119 +1,58 @@
-<p align="center">
-  <img src="docs/assets/images/logo.svg" alt="Zeus logo" width="96" height="96">
-</p>
+<div align="center">
 
-<h1 align="center">Zeus</h1>
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/readme/art-banner-light.png">
+  <img src="docs/readme/art-banner-dark.png" alt="Zeus: WhatsApp, native and fast. For Windows, macOS and Linux. Three Zeus windows fanned out, in the Dark, Light and Catppuccin themes." width="100%">
+</picture>
 
-<p align="center"><strong>WhatsApp, native and fast.</strong><br>A lightweight desktop WhatsApp client for Windows, macOS, and Linux.</p>
+<br>
 
-<p align="center">
-  <a href="https://github.com/ItIsNotKeshav/zapfast/releases/latest"><strong>Download</strong></a> ·
-  <a href="#install">Install</a> ·
-  <a href="#link-your-phone">Link your phone</a> ·
-  <a href="#credits">Credits</a> ·
-  <a href="CODE_SIGNING.md">Code signing policy</a>
-</p>
+<a href="https://github.com/ItIsNotKeshav/Zeus/releases/latest"><img src="https://img.shields.io/github/v/release/ItIsNotKeshav/Zeus?style=for-the-badge&label=release&color=7c5cff&labelColor=18181b" alt="Latest release"></a>
+<a href="https://github.com/ItIsNotKeshav/Zeus/releases"><img src="https://img.shields.io/github/downloads/ItIsNotKeshav/Zeus/total?style=for-the-badge&label=downloads&color=00bfa6&labelColor=18181b" alt="Total downloads"></a>
+<a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-a1a1aa?style=for-the-badge&labelColor=18181b" alt="MIT license"></a>
 
-<p align="center">
-  <img src="https://img.shields.io/badge/Built_with-Rust-24292f" alt="Built with Rust">
-  <img src="https://img.shields.io/badge/Windows_%C2%B7_macOS_%C2%B7_Linux-24292f" alt="Windows, macOS, and Linux">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-24292f" alt="MIT license"></a>
-  <a href="https://github.com/ItIsNotKeshav/Zeus/releases"><img src="https://img.shields.io/github/downloads/ItIsNotKeshav/Zeus/total?label=Downloads&color=24292f" alt="Total downloads"></a>
-</p>
+**[Download](https://github.com/ItIsNotKeshav/Zeus/releases/latest)** &nbsp;&nbsp;•&nbsp;&nbsp; [Install](#install) &nbsp;&nbsp;•&nbsp;&nbsp; [User guide](USER-GUIDE.md) &nbsp;&nbsp;•&nbsp;&nbsp; [Credits](#credits)
 
-Zeus is a fork of [ZapFast](https://github.com/crmne/zapfast) by
-[Carmine Paolino](https://github.com/crmne). It is a native WhatsApp app
-written in Rust with [egui](https://www.egui.rs), with no browser engine
-inside. It links to your phone as a companion device, the way WhatsApp Web
-does, and keeps your chats in an encrypted archive on your own computer.
+<br>
 
-<p align="center">
-  <img src="docs/readme/chat-dark.png" alt="Zeus in its Dark theme on a MacBook, showing a conversation with a photo, a file, voice messages, a quoted reply, and a link preview">
-</p>
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/readme/art-features-light.png">
+  <img src="docs/readme/art-features-dark.png" alt="Six features: native and light, nine themes, private by design, everything you send, voice and video calls, several numbers." width="100%">
+</picture>
 
-<p align="center"><em>The screenshots use made-up demo chats, never real conversations.</em></p>
+<br><br>
 
-## Your look
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/readme/art-themes-light.png">
+  <img src="docs/readme/art-themes-dark.png" alt="Make it yours: Zeus in its Dark, Light, Dracula, Catppuccin and Nord themes, and with accent-coloured doodles." width="100%">
+</picture>
 
-Nine themes, each in light and dark, with an accent of your own that works on
-every one of them. Frosted panels with blur you can switch off, doodle
-wallpapers in several styles, and an app icon to match.
+<br><br>
 
-<p align="center">
-  <img src="docs/readme/chat-light.png" alt="Zeus's Light theme" width="49%">
-  <img src="docs/readme/chat-dracula.png" alt="Zeus with the Dracula theme" width="49%">
-</p>
-<p align="center">
-  <img src="docs/readme/chat-catppuccin.png" alt="Zeus with the Catppuccin theme" width="49%">
-  <img src="docs/readme/chat-nord.png" alt="Zeus with the Nord theme" width="49%">
-</p>
-<p align="center">
-  <img src="docs/readme/chat-messages.png" alt="Zeus with the Messages look, with its own bubble shapes" width="49%">
-  <img src="docs/readme/doodles.png" alt="Zeus in the Light theme with accent-coloured travel doodles" width="49%">
-</p>
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/readme/art-bento-light.png">
+  <img src="docs/readme/art-bento-dark.png" alt="A group video call, the built-in PDF reader, search beside the chat, the contact info panel and Settings, Appearance." width="100%">
+</picture>
 
-## Chats that feel good
+<br>
 
-Frosted composer, attachment previews while files send, reactions you can pick
-from the message, and a message menu with Reply, Edit, Forward, Pin and more.
+<sub>Every picture comes from Zeus's built-in demo, with made-up chats.</sub>
 
-<p align="center">
-  <img src="docs/readme/composer.png" alt="Zeus's composer with its attachment and poll menu open" width="49%">
-  <img src="docs/readme/reactions.png" alt="Zeus's reaction picker and messages with reactions" width="49%">
-</p>
+</div>
 
-PDFs open in Zeus's own reader, a card that flies out of the message and
-keeps your place. Searching a chat opens in a frosted card beside it, and
-YouTube and Instagram links show their picture.
+<br>
 
-<p align="center">
-  <img src="docs/readme/pdf.png" alt="A PDF open in Zeus's built-in reader, in the Catppuccin theme" width="49%">
-  <img src="docs/readme/chat-search.png" alt="Searching a chat in Zeus, the results in a frosted card beside the conversation" width="49%">
-</p>
-
-## Settings
-
-Your account up front, then Appearance, Chats, Notifications, Calls and
-voice, Storage and General, each group of options on its own card. Pick your
-microphone and camera (with a live preview), turn on push to talk, and choose
-the app icon.
-
-<p align="center">
-  <img src="docs/readme/settings-appearance.png" alt="Zeus Settings, Appearance: a theme previewed on a chat, theme tiles, accents, mode and Glass" width="49%">
-  <img src="docs/readme/settings-chats.png" alt="Zeus Settings, Chats, in the Light theme" width="49%">
-</p>
-<p align="center">
-  <img src="docs/readme/settings-notifications.png" alt="Zeus Settings, Notifications, in the Dracula theme" width="49%">
-  <img src="docs/readme/settings-camera.png" alt="Zeus Settings, Calls and voice: microphone, camera with a live preview, and push to talk" width="49%">
-</p>
-<p align="center">
-  <img src="docs/readme/settings-app-icon.png" alt="Zeus Settings: the app icon picker with fourteen bolt-Z icons, in the Light theme" width="49%">
-</p>
-
-## What Zeus is
-
-Zeus is ZapFast, tuned for everyday use. It already ships ZapFast's new voice
-and video calls, and adds its own touches on top:
-
-- **Better calls.** Pick your microphone once in Settings, and hold a key to
-  talk when the room is noisy.
-- **Your colours.** Nine themes, each in light and dark, with your own accent
-  on top. Frosted bars, with blur you can switch off.
-- **Clearer chats.** Photos and files show a preview and progress while they
-  send, times can stay on every message, and sent messages fly in from the
-  composer.
-- **Beside ZapFast, not over it.** Its own Windows installer, folders,
-  settings and linked devices, so both can run.
-
-Everything else comes from ZapFast: formatting, replies, edits, reactions,
-media, stickers, GIFs, polls, voice messages, several numbers in one window,
-locked chats, an app lock, and tray notifications, in ten languages.
+Zeus links to your phone as a companion device, the way WhatsApp Web does,
+and keeps your chats in an encrypted archive on your own computer. It is a
+fork of [ZapFast](https://github.com/crmne/zapfast) by
+[Carmine Paolino](https://github.com/crmne), with its own themes, call
+settings and polish on top.
 
 ## Install
 
 | Platform | How |
 |---|---|
-| **Windows** | Download `zeus-v<version>-x86_64-pc-windows-msvc-setup.exe` from [Releases](https://github.com/ItIsNotKeshav/zapfast/releases/latest). It installs for your user without administrator rights and updates itself from then on. It is not code-signed, so Windows SmartScreen warns once: choose **More info**, then **Run anyway**. |
+| **Windows** | Download `zeus-v<version>-x86_64-pc-windows-msvc-setup.exe` from [Releases](https://github.com/ItIsNotKeshav/Zeus/releases/latest). It installs for your user without administrator rights and updates itself from then on. It is not code-signed, so Windows SmartScreen warns once: choose **More info**, then **Run anyway**. |
 | **macOS** | Download `zeus-v<version>-macos-universal.dmg` (Apple Silicon and Intel), open it and drag Zeus to Applications. The app is not signed by Apple, so the first time, right-click Zeus in Applications and choose **Open**. |
 | **Linux** | Download the `.deb`, `.rpm`, AppImage or `.tar.gz` for x86_64 or aarch64. The AppImage and `.tar.gz` update themselves; `.deb` and `.rpm` update through a new download. |
 | **From source** | Install Rust, then run `cargo build --release --locked`. Linux needs ALSA, PipeWire, and clang headers, and every platform needs cmake. |
@@ -128,19 +67,33 @@ please report what you find.
 2. On your phone, open WhatsApp, go to **Linked devices**, and choose **Link a device**.
 3. Scan the code. Your recent chats appear, and Zeus asks your phone for older history as you scroll.
 
-Zeus is a companion device, so your phone remains the main account. Your chats
-stay in an encrypted archive on this computer, and nothing goes to a server
-of ours.
+Your phone remains the main account, and nothing goes to a server of ours.
+The [user guide](USER-GUIDE.md) covers everyday use, and the
+[ZapFast guides](https://zapfast.rocks/) cover settings, shortcuts and making
+your own theme.
 
-## Guides
-
-New to Zeus? The [user guide](USER-GUIDE.md) covers installing, linking your
-phone and everyday use.
-
-Zeus shares ZapFast's behaviour, so the
-[ZapFast guides](https://zapfast.rocks/) apply: how linking works, settings
-and stored files, shortcuts, and making your own theme. Their screenshots show
-ZapFast's name and colours.
+<details>
+<summary><b>More screenshots</b></summary>
+<br>
+<p align="center">
+  <img src="docs/readme/chat-dark.png" alt="Zeus's Dark theme" width="49%">
+  <img src="docs/readme/chat-light.png" alt="Zeus's Light theme" width="49%">
+  <img src="docs/readme/chat-dracula.png" alt="Zeus with the Dracula theme" width="49%">
+  <img src="docs/readme/chat-catppuccin.png" alt="Zeus with the Catppuccin theme" width="49%">
+  <img src="docs/readme/chat-nord.png" alt="Zeus with the Nord theme" width="49%">
+  <img src="docs/readme/chat-messages.png" alt="Zeus with the Messages look" width="49%">
+  <img src="docs/readme/doodles.png" alt="Accent-coloured travel doodles" width="49%">
+  <img src="docs/readme/composer.png" alt="The composer's attachment and poll menu" width="49%">
+  <img src="docs/readme/reactions.png" alt="The reaction picker" width="49%">
+  <img src="docs/readme/pdf.png" alt="The built-in PDF reader" width="49%">
+  <img src="docs/readme/chat-search.png" alt="Searching a chat" width="49%">
+  <img src="docs/readme/settings-appearance.png" alt="Settings, Appearance" width="49%">
+  <img src="docs/readme/settings-chats.png" alt="Settings, Chats" width="49%">
+  <img src="docs/readme/settings-notifications.png" alt="Settings, Notifications" width="49%">
+  <img src="docs/readme/settings-camera.png" alt="Settings, Calls and voice" width="49%">
+  <img src="docs/readme/settings-app-icon.png" alt="Settings, the app icon picker" width="49%">
+</p>
+</details>
 
 ## Credits
 
@@ -155,6 +108,9 @@ Zeus also builds on:
 - [whatsapp-rust](https://github.com/oxidezap/whatsapp-rust) for the WhatsApp protocol
 - [egui](https://www.egui.rs) and [fastframe](https://fastframe.dev) for the interface and desktop integration
 - the open-source libraries listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)
+
+The README's pictures are made by `scripts/readme-shots.sh` from the demo
+(see [DEMO.md](DEMO.md)).
 
 ## Disclaimer
 
