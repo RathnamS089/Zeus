@@ -53,4 +53,8 @@ for entry in "${art[@]}"; do
     "$bin" --demo-size 1600x1000 --demo-shot "$raw/art/${entry%%|*}.png" --demo-page "${entry#*|}"
 done
 node scripts/readme-art/render.js "$raw/art" "$out"
+# The artwork is mostly flat colour; pngquant (if installed) cuts it to a quarter.
+if command -v pngquant >/dev/null; then
+  pngquant --quality 80-95 --speed 1 --force --ext .png "$out"/art-*.png
+fi
 rm -rf "$raw"
