@@ -36,6 +36,10 @@ const UNSEEN: Duration = Duration::from_millis(1500);
 /// and the frames queued from it hold several 1080p pictures at once, and a
 /// video left open and paused need not keep them.
 const RELEASE_AFTER: Duration = Duration::from_secs(10);
+/// Most samples of a track the timeline holds: about 18 hours of 60 fps
+/// video, in 32 MB. A file's sample count is only a claim: a few hundred
+/// bytes can claim billions, and reserving room for them all ended the app.
+const MAX_SAMPLES: usize = 4_000_000;
 /// Longest wait between repaints while a video plays, for the progress.
 const TICK: Duration = Duration::from_millis(40);
 /// How long a video plays silently after its sound output failed before the
@@ -451,7 +455,9 @@ impl AacTrack {
             .copied()
             .unwrap_or(0);
         let early = timeline.ticks(from).saturating_sub(start);
-        let early_frames = early * u64::from(rate) / timeline.timescale;
+        let early_frames =
+            u64::try_from(u128::from(early) * u128::from(rate) / u128::from(timeline.timescale))
+                .unwrap_or(u64::MAX);
         let mut sound = Self {
             track: track.track_id(),
             count: track.sample_count(),
@@ -1345,7 +1351,17 @@ struct Timeline {
 impl Timeline {
     fn of(track: &mp4::Mp4Track) -> Self {
         let stbl = &track.trak.mdia.minf.stbl;
-        let limit = track.sample_count() as usize;
+        // Room only for samples the time table names, never more than
+        // MAX_SAMPLES, whatever the sample table claims.
+        let timed: u64 = stbl
+            .stts
+            .entries
+            .iter()
+            .map(|entry| u64::from(entry.sample_count))
+            .sum();
+        let limit = (track.sample_count() as usize)
+            .min(usize::try_from(timed).unwrap_or(usize::MAX))
+            .min(MAX_SAMPLES);
         let mut starts = Vec::with_capacity(limit);
         let mut time = 0u64;
         'entries: for entry in &stbl.stts.entries {
@@ -1354,7 +1370,7 @@ impl Timeline {
                     break 'entries;
                 }
                 starts.push(time);
-                time += u64::from(entry.sample_delta);
+                time = time.saturating_add(u64::from(entry.sample_delta));
             }
         }
         let shift = track
@@ -1384,14 +1400,19 @@ impl Timeline {
     }
 
     fn ticks(&self, time: Duration) -> u64 {
-        (time.as_nanos() * u128::from(self.timescale) / 1_000_000_000) as u64 + self.shift
+        let ticks = time.as_nanos() * u128::from(self.timescale) / 1_000_000_000;
+        u64::try_from(ticks)
+            .unwrap_or(u64::MAX)
+            .saturating_add(self.shift)
     }
 
     /// Presentation time of a sample's composition time, in video time.
     fn time(&self, ticks: i64) -> Duration {
-        let ticks = (ticks - self.shift as i64).max(0) as u64;
+        let ticks =
+            u64::try_from((i128::from(ticks) - i128::from(self.shift)).max(0)).unwrap_or(u64::MAX);
         Duration::from_nanos(
-            (u128::from(ticks) * 1_000_000_000 / u128::from(self.timescale)) as u64,
+            u64::try_from(u128::from(ticks) * 1_000_000_000 / u128::from(self.timescale))
+                .unwrap_or(u64::MAX),
         )
     }
 
@@ -1522,7 +1543,11 @@ fn decode(
         let Ok(Some(sample)) = mp4.read_sample(track_id, sample_id) else {
             break;
         };
-        order.push(sample.start_time as i64 + i64::from(sample.rendering_offset));
+        order.push(
+            i64::try_from(sample.start_time)
+                .unwrap_or(i64::MAX)
+                .saturating_add(i64::from(sample.rendering_offset)),
+        );
         let mut annex_b = Vec::with_capacity(sample.bytes.len() + 16);
         crate::animation::avcc_to_annex_b(&mut annex_b, &sample.bytes);
         if let Ok(Some(yuv)) = decoder.decode(&annex_b) {
@@ -1752,6 +1777,67 @@ mod tests {
                 _ => None,
             })
             .collect()
+    }
+
+    /// A copy of the sample whose tables claim 500 million samples: a fixed
+    /// sample size in `stsz`, and as many in the first `stts` entry.
+    fn claiming_millions(dir: &Path) -> PathBuf {
+        let mut bytes = std::fs::read(SAMPLE).unwrap();
+        let claim = 500_000_000u32.to_be_bytes();
+        let at = |bytes: &[u8], name: &[u8]| -> Vec<usize> {
+            bytes
+                .windows(4)
+                .enumerate()
+                .filter(|(_, window)| *window == name)
+                .map(|(index, _)| index)
+                .collect()
+        };
+        for index in at(&bytes, b"stsz") {
+            bytes[index + 8..index + 12].copy_from_slice(&4u32.to_be_bytes());
+            bytes[index + 12..index + 16].copy_from_slice(&claim);
+        }
+        for index in at(&bytes, b"stts") {
+            bytes[index + 12..index + 16].copy_from_slice(&claim);
+        }
+        let path = dir.join("millions.mp4");
+        std::fs::write(&path, bytes).unwrap();
+        path
+    }
+
+    #[test]
+    fn a_file_claiming_millions_of_samples_cannot_end_the_app() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = claiming_millions(dir.path());
+        let file = std::fs::File::open(&path).unwrap();
+        let size = file.metadata().unwrap().len();
+        let mp4 = crate::mp4_guard::read_header(std::io::BufReader::new(file), size).unwrap();
+        for track in mp4.tracks().values() {
+            assert_eq!(track.sample_count(), 500_000_000);
+            let timeline = Timeline::of(track);
+            assert!(timeline.starts.len() <= MAX_SAMPLES);
+            assert!(timeline.starts.capacity() <= MAX_SAMPLES);
+        }
+        // Decoding it ends, one way or another, instead of aborting.
+        let _ = collect(&path, Duration::ZERO);
+        let _ = collect(&path, Duration::from_secs(3600));
+    }
+
+    #[test]
+    fn far_times_and_edits_saturate_instead_of_overflowing() {
+        let timeline = Timeline {
+            timescale: 90_000,
+            starts: vec![0],
+            sync: Vec::new(),
+            shift: u64::MAX - 5,
+        };
+        assert_eq!(timeline.ticks(Duration::from_secs(u64::MAX / 2)), u64::MAX);
+        assert_eq!(timeline.time(i64::MIN), Duration::ZERO);
+        let plain = Timeline {
+            shift: 0,
+            ..timeline
+        };
+        // Hundreds of years in, still a time rather than a panic.
+        assert!(plain.time(i64::MAX) > Duration::from_secs(86_400 * 365));
     }
 
     #[test]
