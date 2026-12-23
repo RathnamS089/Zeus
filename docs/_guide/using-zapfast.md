@@ -126,6 +126,18 @@ snapshots restore the reply even when the original version was never stored
 on this computer. Availability depends on what the phone sends; messages
 deleted for you stay deleted.
 
+## Muse and Meta AI
+
+Your chats with WhatsApp's assistants, Muse and Meta AI, show here as on the
+phone: what you asked on either device, and the answers as text, with their
+code, tables and links. Pictures, cards and suggestions in an answer stay on the phone.
+Assistants cannot be called.
+
+If this computer was linked before it could read Muse's answers, it asks the
+phone once for the key they open with and for the latest messages of the chat.
+Keep the phone online for that. An older answer that still says to open it on
+the phone can only be read there.
+
 ## Selecting messages
 
 Choose **Select messages** in the chat's menu (the three dots at the top), or

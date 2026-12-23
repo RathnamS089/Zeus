@@ -2233,6 +2233,19 @@ impl Archive {
         )
     }
 
+    /// Assistant replies whose format was not known when they arrived.
+    pub fn assistant_placeholders(&self, after_rowid: i64) -> Result<Vec<RawRow>> {
+        self.raw_page(
+            "SELECT rowid, chat, id, raw FROM messages
+             WHERE raw IS NOT NULL AND edited = 0 AND json_valid(content)
+             AND json_extract(content, '$.kind') = 'unsupported'
+             AND json_extract(content, '$.what') = 'Meta AI reply'
+             AND rowid > ?1
+             ORDER BY rowid LIMIT ?2",
+            after_rowid,
+        )
+    }
+
     /// Interactive messages eligible for a derived presentation upgrade.
     /// Deleted and edited rows are left intact; callers preserve local media paths.
     pub fn interactive_placeholders(&self, after_rowid: i64) -> Result<Vec<RawRow>> {

@@ -62,6 +62,7 @@ mod photo_crop;
 pub(crate) use phone_labels::PhoneAnswer;
 #[cfg(test)]
 mod chat_open_bench;
+mod muse_recovery;
 mod poll_history;
 mod polls;
 mod prefetch;
@@ -1003,6 +1004,7 @@ pub async fn run(
             && archive
                 .set_meta(star_recovery::STARS_RECOVERED, "complete")
                 .is_ok());
+    let muse = muse_recovery::MuseRecovery::at_start(&archive);
     let mut worker = Worker {
         cache_drops_after_commit: Default::default(),
         privacy_ready: privacy_confirmed,
@@ -1105,6 +1107,7 @@ pub async fn run(
         first_names_recovering: false,
         stars_recovered,
         stars_recovering: false,
+        muse,
         link_previews_disabled,
         link_previews_unknown,
         link_previews_reading: false,
@@ -1157,6 +1160,7 @@ pub async fn run(
         Worker::backfill_group_status_mentions,
         Worker::backfill_scheduled_messages,
         Worker::backfill_interactive,
+        Worker::backfill_ai_replies,
     ] {
         worker.serve_chat_opens();
         backfill(&mut worker);
@@ -1894,6 +1898,8 @@ struct Worker {
     stars_recovered: bool,
     /// That replay is running.
     stars_recovering: bool,
+    /// The one-time replay of the key Muse's replies open with.
+    muse: muse_recovery::MuseRecovery,
     /// Active attachment downloads by chat, message id, and carousel card.
     downloads: HashSet<(ChatId, String, Option<usize>)>,
     /// Photos and videos whose HD copy arrived while their standard copy was
@@ -4254,6 +4260,9 @@ impl Worker {
         if self.is_me(id) || id == self.me() {
             return Some("You".to_owned());
         }
+        if let Some(name) = crate::model::assistant_name(id) {
+            return Some(name.to_owned());
+        }
         if let Some(name) = self.contact_name(id) {
             return Some(name);
         }
@@ -4300,6 +4309,9 @@ impl Worker {
             .filter(|name| !name.is_empty())
         {
             return name;
+        }
+        if let Some(name) = crate::model::assistant_name(id) {
+            return name.to_owned();
         }
         if let Some(digits) = crate::model::phone_of(id) {
             return crate::util::phone(digits);
@@ -4690,6 +4702,8 @@ impl Worker {
                 self.recover_favorites();
                 self.recover_first_names();
                 self.recover_stars();
+                self.muse.connected();
+                self.recover_muse();
                 self.recover_link_previews();
                 let _ = self.archive.retry_poll_votes();
                 self.pump_poll_votes();
@@ -5674,6 +5688,22 @@ impl Worker {
     }
 
     fn ingest(&mut self, message: &Arc<wa::Message>, info: &MessageInfo) {
+        // An assistant writes its reply in steps, each a whole new version
+        // of the first: they all belong to one message.
+        if let Some((version, info)) = bot_replies::version(message, info) {
+            let stored = self
+                .archive
+                .message(&self.canonical(&info.source.chat), &info.id)
+                .ok()
+                .flatten();
+            let sender = self.canonical(&info.source.sender);
+            if stored.is_none_or(|stored| {
+                stored.sender == sender && !matches!(stored.content, Content::Revoked)
+            }) {
+                self.ingest(&version, &info);
+            }
+            return;
+        }
         self.learn_source(&info.source);
         if info.source.chat.is_status_broadcast() {
             return;
@@ -6331,6 +6361,10 @@ impl Worker {
         unavailable: wa_events::UnavailableType,
         mode: wa_events::DecryptFailMode,
     ) {
+        if let Some(first) = bot_replies::first_of(info) {
+            self.ingest_undecryptable(&first, unavailable, mode);
+            return;
+        }
         self.learn_source(&info.source);
         // The sender marks internal traffic, such as reactions and protocol
         // messages, as not worth a placeholder.
@@ -6415,6 +6449,8 @@ impl Worker {
         self.store_message(row, None, push_name.as_deref());
         if from_me {
             self.settle_early_receipts(&chat, &id);
+        } else if chat == crate::model::MUSE {
+            self.recover_muse();
         }
     }
 
@@ -8463,6 +8499,7 @@ impl Worker {
             Command::FavoritesRecovered { complete } => self.favorites_recovered(complete),
             Command::FirstNamesRecovered { complete } => self.first_names_recovered(complete),
             Command::StarsRecovered { complete } => self.stars_recovered(complete),
+            Command::MuseRecovered { complete } => self.muse_recovered(complete),
             Command::ImportStickerUrl { url } => {
                 let commands = self.commands.clone();
                 let packs = self.packs_dir();
@@ -22148,6 +22185,7 @@ mod receipt_tests {
             first_names_recovered: true,
             stars_recovered: true,
             stars_recovering: false,
+            muse: Default::default(),
             first_names_recovering: false,
             downloads: HashSet::new(),
             hd_upgrades: HashSet::new(),

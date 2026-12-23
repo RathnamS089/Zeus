@@ -674,6 +674,11 @@ pub enum Command {
     StarsRecovered {
         complete: bool,
     },
+    /// Internal: the one-time replay of the key Muse's replies open with
+    /// finished.
+    MuseRecovered {
+        complete: bool,
+    },
     /// Internal: a favorite from the phone finished downloading.
     FavoriteFetched {
         hash: String,

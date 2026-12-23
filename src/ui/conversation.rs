@@ -6221,11 +6221,13 @@ pub fn edge_scroll(pointer: f32, top: f32, bottom: f32) -> f32 {
 
 /// Whether a chat's header offers to call it: a person's chat calls them, a
 /// group's starts a call in the group while group calls are on
-/// (`calls::GROUP_CALLS_ENABLED`). Never the chat with ourselves, a channel or
-/// a broadcast list.
+/// (`calls::GROUP_CALLS_ENABLED`). Never the chat with ourselves or
+/// an assistant, a channel or a broadcast list.
 pub(crate) fn callable(chat: &crate::model::Chat, me: Option<&str>) -> bool {
     match chat.kind {
-        crate::model::ChatKind::Direct => me != Some(chat.id.as_str()),
+        crate::model::ChatKind::Direct => {
+            me != Some(chat.id.as_str()) && !crate::model::is_assistant(&chat.id)
+        }
         crate::model::ChatKind::Group => crate::calls::group_calls_enabled(),
         _ => false,
     }

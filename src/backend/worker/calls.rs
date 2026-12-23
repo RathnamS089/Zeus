@@ -1381,7 +1381,7 @@ fn callable_chat(chat: &str) -> bool {
     matches!(
         crate::model::ChatKind::from_id(chat),
         crate::model::ChatKind::Direct
-    )
+    ) && !crate::model::is_assistant(chat)
 }
 
 /// Whether an offer may ring in `chat`: a one-to-one offer in a direct chat, a group call's in its

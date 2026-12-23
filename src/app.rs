@@ -3443,6 +3443,10 @@ impl App {
         let called = present(contact.and_then(|contact| contact.push_name.as_deref()))
             .or_else(|| present(hint));
         // Saved names first, as WhatsApp does; a profile name wears a tilde.
+        let called = match crate::model::assistant_name(id) {
+            Some(name) => return saved.unwrap_or_else(|| name.to_owned()),
+            None => called,
+        };
         if let Some(name) = saved.or_else(|| called.map(|name| format!("~{name}"))) {
             return name;
         }

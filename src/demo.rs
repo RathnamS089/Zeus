@@ -1698,10 +1698,10 @@ fn quote_sample(app: &mut App) {
     }
 }
 
-/// A chat with Meta AI: a question and a rich reply, drawn as the text the
-/// worker makes of it (#253).
+/// A chat with WhatsApp's assistant: a question and a rich reply, drawn as the
+/// text the worker makes of it (#253). It is named here and cannot be called.
 fn meta_ai_sample(app: &mut App) {
-    let id = "15550100000@s.whatsapp.net";
+    let id = crate::model::MUSE;
     let now = crate::util::now();
     let question = message(
         id,
@@ -1728,7 +1728,7 @@ fn meta_ai_sample(app: &mut App) {
         summary: "How do I reverse a string in Rust?".into(),
         mentions: Vec::new(),
     });
-    let mut chat = Chat::new(id.into(), "Meta AI".into());
+    let mut chat = Chat::new(id.into(), "Muse".into());
     chat.last_activity = now;
     chat.last = Some(crate::model::LastMessage {
         labelled: reply.content.labelled(),

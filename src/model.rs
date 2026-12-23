@@ -733,6 +733,25 @@ pub fn phone_of(id: &str) -> Option<&str> {
     (server == "s.whatsapp.net" && user.chars().all(|c| c.is_ascii_digit())).then_some(user)
 }
 
+/// Muse, WhatsApp's assistant that answers with end-to-end encrypted messages.
+pub const MUSE: &str = "1807055946647697@bot";
+
+/// The name of one of WhatsApp's own assistants. Their ids carry no phone
+/// number, and the phone keeps their names to itself, so without this their
+/// chats read as "Unknown".
+pub fn assistant_name(id: &str) -> Option<&'static str> {
+    match id {
+        MUSE => Some("Muse"),
+        "867051314767696@bot" | "13135550002@s.whatsapp.net" => Some("Meta AI"),
+        _ => None,
+    }
+}
+
+/// Whether an id is an assistant's, which can be written to but not called.
+pub fn is_assistant(id: &str) -> bool {
+    id.ends_with("@bot") || assistant_name(id).is_some()
+}
+
 /// Outgoing-message delivery state.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -5243,6 +5262,9 @@ mod tests {
             Some("393331234567")
         );
         assert_eq!(phone_of("12345@lid"), None);
+        assert_eq!(assistant_name(MUSE), Some("Muse"));
+        assert!(is_assistant("1@bot") && assistant_name("1@bot").is_none());
+        assert!(!is_assistant("393331234567@s.whatsapp.net"));
         assert_eq!(phone_of("1-2@g.us"), None);
     }
 
