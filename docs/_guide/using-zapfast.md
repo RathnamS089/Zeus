@@ -131,7 +131,8 @@ deleted for you stay deleted.
 Your chats with WhatsApp's assistants, Muse and Meta AI, show here as on the
 phone: what you asked on either device, and the answers as text, with their
 code, tables and links. Pictures, cards and suggestions in an answer stay on the phone.
-Assistants cannot be called.
+Assistants cannot be called. Muse shows with the name and picture it has on the
+phone.
 
 If this computer was linked before it could read Muse's answers, it asks the
 phone once for the key they open with and for the latest messages of the chat.

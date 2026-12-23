@@ -62,6 +62,7 @@ mod photo_crop;
 pub(crate) use phone_labels::PhoneAnswer;
 #[cfg(test)]
 mod chat_open_bench;
+mod muse_profile;
 mod muse_recovery;
 mod poll_history;
 mod polls;
@@ -5717,6 +5718,9 @@ impl Worker {
         };
         let push_name = (!info.push_name.is_empty()).then(|| info.push_name.clone());
         let base = message.base_message();
+        if chat == crate::model::MUSE && !from_me && self.ingest_muse_identity(base) {
+            return;
+        }
         if let Some(expiration) = base.get_ephemeral_expiration()
             && self
                 .archive
@@ -8499,6 +8503,9 @@ impl Worker {
             Command::FavoritesRecovered { complete } => self.favorites_recovered(complete),
             Command::FirstNamesRecovered { complete } => self.first_names_recovered(complete),
             Command::StarsRecovered { complete } => self.stars_recovered(complete),
+            Command::MuseDefaultName(name) => self.muse_default_name(&name),
+            Command::MuseDefaultPicture { full, path } => self.muse_default_picture(full, path),
+            Command::MusePicture { at, bytes } => self.muse_picture(at, bytes),
             Command::MuseRecovered { complete } => self.muse_recovered(complete),
             Command::ImportStickerUrl { url } => {
                 let commands = self.commands.clone();
@@ -11736,6 +11743,10 @@ impl Worker {
         }
         if id.ends_with("@newsletter") {
             self.fetch_channel_avatar(id, full);
+            return;
+        }
+        if id == crate::model::MUSE {
+            self.fetch_muse_avatar(full);
             return;
         }
         // Try both of our ids for our profile picture.

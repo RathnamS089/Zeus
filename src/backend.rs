@@ -674,6 +674,18 @@ pub enum Command {
     StarsRecovered {
         complete: bool,
     },
+    /// Internal: the name Muse starts with, from the server's settings.
+    MuseDefaultName(String),
+    /// Internal: the picture Muse starts with was fetched to `path`.
+    MuseDefaultPicture {
+        full: bool,
+        path: Option<PathBuf>,
+    },
+    /// Internal: a picture Muse sent of itself at `at` (ms) was downloaded.
+    MusePicture {
+        at: i64,
+        bytes: Vec<u8>,
+    },
     /// Internal: the one-time replay of the key Muse's replies open with
     /// finished.
     MuseRecovered {
